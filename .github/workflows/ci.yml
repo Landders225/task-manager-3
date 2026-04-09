@@ -29,15 +29,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Image canonique : ghcr.io/<owner>/<nom-du-depot>:latest (visible sous Packages du dépôt)
-      # Alias tasks-manager-3 : garde la compatibilité si ton docker-compose sur le VPS utilise encore ce chemin
+      # Conversion en minuscules pour éviter l'erreur de tag
+      - name: Set image name en minuscules
+        run: |
+          echo "IMAGE_REPO=$(echo ${{ github.repository }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+          echo "IMAGE_OWNER=$(echo ${{ github.repository_owner }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      # Build & Push
       - name: Build & Push
         run: |
           docker build \
-            -t ghcr.io/${{ github.repository }}:latest \
-            -t ghcr.io/${{ github.repository_owner }}/tasks-manager-3:latest \
+            -t ghcr.io/${{ env.IMAGE_REPO }}:latest \
+            -t ghcr.io/${{ env.IMAGE_OWNER }}/tasks-manager-3:latest \
             .
-          docker push ghcr.io/${{ github.repository }}:latest
-          docker push ghcr.io/${{ github.repository_owner }}/tasks-manager-3:latest
-
-
+          docker push ghcr.io/${{ env.IMAGE_REPO }}:latest
+          docker push ghcr.io/${{ env.IMAGE_OWNER }}/tasks-manager-3:latest
